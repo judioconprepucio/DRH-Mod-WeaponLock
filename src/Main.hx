@@ -216,7 +216,8 @@ class Main extends Mod {
 			var slot:DisplayObjectContainer = Reflect.field(entry, "mParentSlot");
 			if (!isWeapon(info) || item == null || slot == null || !shown(item))
 				continue;
-			if (frameBounds(slot, item).contains(marks.mouseX, marks.mouseY))
+			var b = frameBounds(slot, item);
+			if (b != null && b.contains(marks.mouseX, marks.mouseY))
 				return info;
 		}
 		return null;
@@ -284,9 +285,12 @@ class Main extends Mod {
 			if (item == null || slot == null || !shown(item))
 				continue;
 			var b = frameBounds(slot, item);
-			// Bottom right corner, over the frame's edge as the game's own X sits on the top right one,
-			// clear of Weapon Rater's arrow (top right) and coin or crown (top left)
-			var x = b.x + b.width - 15, y = b.y + b.height - 15;
+			if (b == null)
+				continue;
+			// On the frame's bottom right corner, as the game's own X sits on the top right one: clear of the
+			// modifier icons other mods draw along the bottom (the third ends some 18 px from the edge), and of
+			// Weapon Rater's coin or crown (top left) and arrow (top right)
+			var x = b.x + b.width - 7, y = b.y + b.height - 11;
 			var hidden = false;
 			for (c in covers)
 				if (c.intersects(new Rectangle(x - 14, y - 16, 28, 30)))
@@ -322,8 +326,9 @@ class Main extends Mod {
 	}
 
 	/**
-	 * The slot's own frame, without the item in it: the item holds its selection glow, which comes and
-	 * goes and would make anything placed on the slot's bounds jump about.
+	 * The slot's own frame, without the item in it: the item holds its selection glow and its tooltip,
+	 * which would make anything placed on the slot's bounds jump about, and land rows away, on other slots.
+	 * Null when the slot shows no frame: no padlock then, rather than one placed on the item.
 	 */
 	function frameBounds(slot:DisplayObjectContainer, item:DisplayObject):Rectangle {
 		var bounds:Rectangle = null;
@@ -336,7 +341,7 @@ class Main extends Mod {
 				continue;
 			bounds = bounds == null ? b : bounds.union(b);
 		}
-		return bounds != null ? bounds : item.getBounds(marks);
+		return bounds;
 	}
 
 	/** The padlock button, left of the card's Sell button, while the card shows a weapon. */

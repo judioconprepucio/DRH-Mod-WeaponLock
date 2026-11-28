@@ -2,10 +2,10 @@
   "id": "weapon_lock",
   "name": "Weapon Lock",
   "description": "Lock your weapons and pets so that they cannot be sold by mistake.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "judioconprepucio",
   "api": "1.3",
-  "drh": "17-18",
+  "drh": "17-19",
   "entry": "Main",
   "uses": ["extends"]
 }
